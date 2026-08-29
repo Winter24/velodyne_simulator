@@ -1,13 +1,7 @@
-cmake_minimum_required(VERSION 3.5.0)
+cmake_minimum_required(VERSION 3.10)
 project(velodyne_description)
 
 find_package(ament_cmake REQUIRED)
-find_package(gazebo REQUIRED)
-find_package(gazebo_ros_pkgs REQUIRED)
-
-ament_export_dependencies(gazebo_ros_pkgs)
-
-ament_package()
 
 install(DIRECTORY launch/
   DESTINATION share/${PROJECT_NAME}/launch
@@ -32,3 +26,10 @@ install(DIRECTORY world/
 install(DIRECTORY models/
   DESTINATION share/${PROJECT_NAME}/models
 )
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(gazebo_sim_port test/test_gazebo_sim_port.py)
+endif()
+
+ament_package()
