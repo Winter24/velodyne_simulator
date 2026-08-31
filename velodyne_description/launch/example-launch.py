@@ -4,11 +4,22 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    OpaqueFunction,
+    SetEnvironmentVariable,
+)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, FindExecutable, LaunchConfiguration
+from launch.substitutions import (
+    Command,
+    EnvironmentVariable,
+    FindExecutable,
+    LaunchConfiguration,
+)
 from launch_ros.actions import Node
+from ros_gz_bridge.actions import RosGzBridge
 
 
 def _launch_gazebo(context, launch_file, world_file):
@@ -29,13 +40,20 @@ def _launch_gazebo(context, launch_file, world_file):
 def generate_launch_description():
     description_share = get_package_share_directory("velodyne_description")
     ros_gz_sim_share = get_package_share_directory("ros_gz_sim")
-    ros_gz_bridge_share = get_package_share_directory("ros_gz_bridge")
 
     xacro_file = os.path.join(description_share, "urdf", "example.urdf.xacro")
     world_file = os.path.join(description_share, "world", "example.sdf")
     bridge_config = os.path.join(description_share, "config", "bridge.yaml")
     rviz_config = os.path.join(description_share, "rviz", "example.rviz")
     robot_description = Command([FindExecutable(name="xacro"), " ", xacro_file])
+    resource_path = SetEnvironmentVariable(
+        "GZ_SIM_RESOURCE_PATH",
+        [
+            os.path.dirname(description_share),
+            os.pathsep,
+            EnvironmentVariable("GZ_SIM_RESOURCE_PATH", default_value=""),
+        ],
+    )
 
     gazebo = OpaqueFunction(
         function=_launch_gazebo,
@@ -64,15 +82,10 @@ def generate_launch_description():
             }
         ],
     )
-    bridge = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(ros_gz_bridge_share, "launch", "ros_gz_bridge.launch.py")
-        ),
-        launch_arguments={
-            "bridge_name": "velodyne_bridge",
-            "config_file": bridge_config,
-            "use_composition": "False",
-        }.items(),
+    bridge = RosGzBridge(
+        bridge_name="velodyne_bridge",
+        config_file=bridge_config,
+        use_composition=False,
     )
     rviz = Node(
         package="rviz2",
@@ -88,6 +101,7 @@ def generate_launch_description():
         [
             DeclareLaunchArgument("rviz", default_value="true"),
             DeclareLaunchArgument("headless", default_value="false"),
+            resource_path,
             gazebo,
             state_publisher,
             spawn,

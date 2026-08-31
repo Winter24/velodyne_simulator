@@ -75,10 +75,10 @@ def test_world_loads_required_gazebo_sim_systems():
 def test_bridge_maps_all_point_cloud_topics_to_ros():
     bridge_path = ROOT / "velodyne_description" / "config" / "bridge.yaml"
     entries = yaml.safe_load(bridge_path.read_text())
-    assert {entry["topic_name"] for entry in entries} == {
-        "/velodyne_points",
-        "/velodyne_points2",
-        "/velodyne_points3",
+    assert {entry["ros_topic_name"]: entry["gz_topic_name"] for entry in entries} == {
+        "/velodyne_points": "/velodyne_points/points",
+        "/velodyne_points2": "/velodyne_points2/points",
+        "/velodyne_points3": "/velodyne_points3/points",
     }
     for entry in entries:
         assert entry["ros_type_name"] == "sensor_msgs/msg/PointCloud2"
@@ -91,6 +91,7 @@ def test_launch_uses_ros_gz_graph_only():
     source = launch_file.read_text()
     for required in ("ros_gz_sim", "ros_gz_bridge", "robot_state_publisher", "rviz2"):
         assert required in source
+    assert "GZ_SIM_RESOURCE_PATH" in source
     for forbidden in (
         "gazebo_msgs/SpawnEntity",
         "libgazebo_ros_factory.so",

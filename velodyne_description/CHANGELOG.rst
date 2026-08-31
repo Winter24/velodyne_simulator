@@ -2,6 +2,13 @@
 Changelog for package velodyne_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.1.0 (2026-09-01)
+------------------
+* Ported simulation from Gazebo Classic to Gazebo Sim Jetty.
+* Replaced the custom Classic plugin with native GPU lidar sensors.
+* Added ros_gz PointCloud2 bridges and a ROS 2 launch example.
+* Preserved the public sensor macro names, ROS topics, and frame names.
+
 1.0.9 (2019-03-08)
 ------------------
 

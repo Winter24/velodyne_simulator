@@ -1,14 +1,17 @@
-- topic_name: /velodyne_points
+- ros_topic_name: /velodyne_points
+  gz_topic_name: /velodyne_points/points
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: gz.msgs.PointCloudPacked
   lazy: false
   direction: GZ_TO_ROS
-- topic_name: /velodyne_points2
+- ros_topic_name: /velodyne_points2
+  gz_topic_name: /velodyne_points2/points
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: gz.msgs.PointCloudPacked
   lazy: false
   direction: GZ_TO_ROS
-- topic_name: /velodyne_points3
+- ros_topic_name: /velodyne_points3
+  gz_topic_name: /velodyne_points3/points
   ros_type_name: sensor_msgs/msg/PointCloud2
   gz_type_name: gz.msgs.PointCloudPacked
   lazy: false
