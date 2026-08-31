@@ -1,5 +1,6 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import yaml
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,3 +57,30 @@ def test_example_invokes_all_xacro_sensor_macros():
     example = (ROOT / "velodyne_description" / "urdf" / "example.urdf.xacro").read_text()
     for macro in ("VLP-16", "HDL-32E", "VLP-32C"):
         assert f"<xacro:{macro} " in example
+
+
+def test_world_loads_required_gazebo_sim_systems():
+    world_path = ROOT / "velodyne_description" / "world" / "example.sdf"
+    root = ET.parse(world_path).getroot()
+    assert root.attrib["version"] == "1.12"
+    plugins = {plugin.attrib["filename"] for plugin in root.findall(".//plugin")}
+    assert {
+        "gz-sim-physics-system",
+        "gz-sim-user-commands-system",
+        "gz-sim-scene-broadcaster-system",
+        "gz-sim-sensors-system",
+    } <= plugins
+
+
+def test_bridge_maps_all_point_cloud_topics_to_ros():
+    bridge_path = ROOT / "velodyne_description" / "config" / "bridge.yaml"
+    entries = yaml.safe_load(bridge_path.read_text())
+    assert {entry["topic_name"] for entry in entries} == {
+        "/velodyne_points",
+        "/velodyne_points2",
+        "/velodyne_points3",
+    }
+    for entry in entries:
+        assert entry["ros_type_name"] == "sensor_msgs/msg/PointCloud2"
+        assert entry["gz_type_name"] == "gz.msgs.PointCloudPacked"
+        assert entry["direction"] == "GZ_TO_ROS"
