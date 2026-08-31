@@ -84,3 +84,17 @@ def test_bridge_maps_all_point_cloud_topics_to_ros():
         assert entry["ros_type_name"] == "sensor_msgs/msg/PointCloud2"
         assert entry["gz_type_name"] == "gz.msgs.PointCloudPacked"
         assert entry["direction"] == "GZ_TO_ROS"
+
+
+def test_launch_uses_ros_gz_graph_only():
+    launch_file = ROOT / "velodyne_description" / "launch" / "example-launch.py"
+    source = launch_file.read_text()
+    for required in ("ros_gz_sim", "ros_gz_bridge", "robot_state_publisher", "rviz2"):
+        assert required in source
+    for forbidden in (
+        "gazebo_msgs/SpawnEntity",
+        "libgazebo_ros_factory.so",
+        "GAZEBO_MODEL_PATH",
+        "cmd=['gazebo'",
+    ):
+        assert forbidden not in source
